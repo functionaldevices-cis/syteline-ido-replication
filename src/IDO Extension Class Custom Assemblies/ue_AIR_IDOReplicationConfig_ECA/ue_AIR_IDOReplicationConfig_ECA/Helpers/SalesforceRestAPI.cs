@@ -27,6 +27,16 @@ namespace ue_AIR_IDOReplicationConfig_ECA.Helpers
             get; set;
         } = 61;
 
+        // Salesforce expects a period decimal in the version path (v61.0). Current-culture
+        // formatting can emit a comma and break upsert/query on some servers.
+        private string ApiVersionPath
+        {
+            get
+            {
+                return "/services/data/v" + this.ApiVersion.ToString("0.0", CultureInfo.InvariantCulture);
+            }
+        }
+
         private HttpClient HttpClient
         {
             get; set;
@@ -201,7 +211,7 @@ namespace ue_AIR_IDOReplicationConfig_ECA.Helpers
             {
 
                 string urlDomain = accessToken.InstanceURL;
-                string urlPath = $"/services/data/v{this.ApiVersion:0.0}/composite/sobjects/{objectName}/{externalIDFieldName}";
+                string urlPath = this.ApiVersionPath + "/composite/sobjects/" + objectName + "/" + externalIDFieldName;
 
                 // SEND THE REQUEST
 
@@ -334,7 +344,7 @@ namespace ue_AIR_IDOReplicationConfig_ECA.Helpers
             // ONE DELETE SUBREQUEST PER RECORD. REFERENCE IDS ARE GENERATED (r0, r1, ...) BECAUSE SALESFORCE ONLY ALLOWS LETTERS,
             // DIGITS AND UNDERSCORES THERE, STARTING WITH A LETTER, WHICH EXTERNAL IDS OFTEN AREN'T.
 
-            string apiPath = "/services/data/v" + this.ApiVersion.ToString("0.0", CultureInfo.InvariantCulture);
+            string apiPath = this.ApiVersionPath;
 
             Dictionary<string, object> compositeRequest = new Dictionary<string, object>()
             {
@@ -583,7 +593,7 @@ namespace ue_AIR_IDOReplicationConfig_ECA.Helpers
             {
 
                 string urlDomain = this.GetAccessToken().InstanceURL;
-                string urlPath = urlPathOverride ?? $"/services/data/v{this.ApiVersion:0.0}/query?q={HttpUtility.UrlEncode(query)}";
+                string urlPath = urlPathOverride ?? (this.ApiVersionPath + "/query?q=" + HttpUtility.UrlEncode(query));
 
                 // LOAD THE REQUEST
 
